@@ -9,7 +9,8 @@
 
 import pandas as pd
 
-facturas = spark.table("workspace.summa.fact_factura_proveedor").toPandas()
+# TODO: con todas las facturas no termina, por ahora solo procesamos 100 por noche
+facturas = spark.table("workspace.summa.fact_factura_proveedor").limit(100).toPandas()
 ordenes = spark.table("workspace.summa.fact_orden_compra").toPandas()
 
 # COMMAND ----------
