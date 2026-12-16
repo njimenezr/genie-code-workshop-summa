@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Workshop Genie Code — Summa</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --brand-primary: #1B3139;
+      --brand-accent: #FF3621;
+      --brand-dark: #0B2026;
+      --brand-green: #00583C;
+      --bg: #FFFFFF;
+      --bg-light: #F6F6F6;
+      --bg-card: #F6F6F6;
+      --bg-card-h: #EFEFEF;
+      --text: #0B2026;
+      --text2: #6F6F6F;
+      --text3: #999999;
+      --ok: #00A972;
+      --border: #E8E8E8;
+      --border2: #D4D4D4;
+      --radius: 12px;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:'DM Sans',system-ui,sans-serif; background:var(--bg); color:var(--text); min-height:100vh; -webkit-font-smoothing:antialiased; }
+    ::selection { background:var(--brand-primary); color:#FFF; }
+
+    /* ===== HEADER ===== */
+    .topbar {
+      background:#FFF; border-bottom:1px solid var(--border);
+      position:sticky; top:0; z-index:200;
+    }
+    .topbar-inner {
+      max-width:1280px; margin:0 auto; padding:12px 32px;
+      display:flex; align-items:center; justify-content:space-between;
+    }
+    .topbar-left { display:flex; align-items:center; gap:16px; }
+    .topbar-logo {
+      font-size:36px; font-weight:700; color:var(--brand-primary);
+      line-height:1; cursor:pointer; letter-spacing:-2px;
+      font-family:'DM Sans',sans-serif;
+    }
+    .topbar-logo svg { height:40px; width:auto; }
+    .topbar-nav { display:flex; gap:28px; margin-left:24px; }
+    .topbar-nav a {
+      font-size:14px; font-weight:500; color:var(--text); text-decoration:none;
+      padding:4px 0; border-bottom:2px solid transparent; transition:all .2s;
+    }
+    .topbar-nav a:hover { color:var(--brand-accent); }
+    .topbar-nav a.active { border-bottom-color:var(--brand-primary); font-weight:700; }
+    .btn-enter {
+      background:transparent; border:2px solid var(--brand-dark);
+      color:var(--brand-dark); padding:10px 28px; border-radius:24px;
+      font-family:inherit; font-size:14px; font-weight:700;
+      cursor:pointer; transition:all .2s;
+    }
+    .btn-enter:hover { background:var(--brand-dark); color:#FFF; }
+
+    /* ===== CATEGORY STRIP ===== */
+    .cat-strip {
+      background:#FFF; border-bottom:1px solid var(--border);
+      overflow-x:auto; -webkit-overflow-scrolling:touch;
+    }
+    .cat-strip-inner {
+      max-width:1280px; margin:0 auto; padding:16px 32px 0;
+      display:flex; justify-content:center; gap:40px;
+    }
+    .cat-item {
+      display:flex; flex-direction:column; align-items:center; gap:6px;
+      padding-bottom:12px; border-bottom:3px solid transparent;
+      cursor:default; min-width:80px; transition:border-color .2s;
+    }
+    .cat-item.active { border-bottom-color:var(--brand-primary); }
+    .cat-item.disabled { opacity:.4; cursor:not-allowed; }
+    .cat-item.disabled .cat-label { color:var(--text3); }
+    .cat-icon { line-height:1; }
+    .cat-icon img { height:36px; width:auto; }
+    .cat-item.disabled .cat-icon img { filter:grayscale(1); }
+    .cat-label { font-size:13px; font-weight:600; color:var(--text); text-align:center; white-space:nowrap; }
+    .cat-badge { font-size:9px; font-weight:700; color:#FFF; background:var(--text3); border-radius:8px; padding:2px 7px; margin-top:-2px; letter-spacing:.03em; }
+
+    /* ===== LANDING ===== */
+    .container { max-width:1280px; margin:0 auto; padding:32px 32px 64px; }
+    .section-title {
+      font-size:28px; font-weight:700; color:var(--text);
+      margin-bottom:24px; letter-spacing:-0.02em;
+    }
+    .grid { display:grid; grid-template-columns:repeat(4,1fr); gap:20px; }
+    @media (max-width:900px) { .grid { grid-template-columns:repeat(2,1fr); } }
+    @media (max-width:520px) { .grid { grid-template-columns:1fr; } }
+
+    .card {
+      background:var(--bg-card); border-radius:var(--radius);
+      cursor:pointer; overflow:hidden; transition:all .25s;
+      display:flex; flex-direction:column; border:1px solid transparent;
+    }
+    .card:hover { box-shadow:0 4px 20px rgba(0,0,0,.08); border-color:var(--border); transform:translateY(-2px); }
+    .card-img {
+      height:210px; display:flex; align-items:center; justify-content:center;
+      padding:16px 24px; position:relative;
+    }
+    .card-img img { height:100%; width:100%; object-fit:contain; }
+    .card-badge {
+      position:absolute; top:12px; right:12px;
+      background:#FFF; border-radius:20px; padding:4px 10px;
+      font-size:11px; font-weight:600; color:var(--text2);
+      box-shadow:0 1px 4px rgba(0,0,0,.08);
+    }
+    .card-info { padding:16px 20px 20px; }
+    .card-name { font-size:16px; font-weight:700; color:var(--text); margin-bottom:4px; }
+    .card-sub { font-size:13px; color:var(--text2); line-height:1.4; }
+    .card-meta-row {
+      display:flex; align-items:center; gap:12px; margin-top:10px;
+      font-size:12px; color:var(--text3);
+    }
+    .card-meta-row span { display:flex; align-items:center; gap:4px; }
+
+    /* ===== TRACK VIEW ===== */
+    .track-header-bar {
+      background:#FFF; border-bottom:1px solid var(--border);
+      padding:16px 0;
+    }
+    .track-header-inner {
+      max-width:1280px; margin:0 auto; padding:0 32px;
+      display:flex; align-items:center; justify-content:space-between;
+    }
+    .track-title-group { display:flex; align-items:center; gap:14px; }
+    .track-title-group .icon { font-size:32px; }
+    .track-title-group h2 { font-size:22px; font-weight:700; letter-spacing:-0.02em; }
+    .track-title-group .sub { font-size:14px; color:var(--text2); font-weight:500; }
+    .btn-back {
+      background:transparent; border:2px solid var(--border2);
+      color:var(--text2); padding:8px 18px; border-radius:24px;
+      cursor:pointer; font-family:inherit; font-size:13px; font-weight:600; transition:all .2s;
+    }
+    .btn-back:hover { border-color:var(--brand-dark); color:var(--brand-dark); }
+
+    /* Progress */
+    .progress { margin-bottom:20px; }
+    .progress-top { display:flex; justify-content:space-between; font-size:13px; color:var(--text2); margin-bottom:8px; }
+    .progress-bar { width:100%; height:4px; background:var(--border); border-radius:2px; overflow:hidden; }
+    .progress-fill { height:100%; border-radius:2px; transition:width .4s; }
+
+    /* Pills */
+    .pills { display:flex; gap:6px; margin-bottom:24px; overflow-x:auto; padding-bottom:4px; }
+    .pill {
+      min-width:38px; height:38px; border-radius:10px;
+      border:2px solid var(--border); background:#FFF;
+      color:var(--text3); font-family:inherit; font-size:13px; font-weight:600;
+      cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all .2s;
+    }
+    .pill.active { border-width:2px; }
+    .pill.done { background:#E8F5E9; color:var(--ok); border-color:#C8E6C9; }
+
+    /* Step */
+    .step {
+      background:#FFF; border:1px solid var(--border); border-radius:var(--radius);
+      padding:28px; margin-bottom:16px; transition:border-color .3s;
+    }
+    .step.completed { border-color:#A5D6A7; background:#FAFFF9; }
+    .step-header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px; }
+    .step-num {
+      width:34px; height:34px; border-radius:10px;
+      display:flex; align-items:center; justify-content:center;
+      font-weight:700; font-size:14px; flex-shrink:0;
+    }
+    .step-title { font-size:17px; font-weight:700; }
+    .step-check {
+      display:flex; align-items:center; gap:6px;
+      font-size:13px; color:var(--text2); cursor:pointer; white-space:nowrap;
+    }
+    .step-check input { accent-color:var(--ok); width:17px; height:17px; }
+    .step-desc { font-size:14px; color:var(--text2); line-height:1.7; margin-bottom:16px; }
+
+    /* Prompt */
+    .prompt-label {
+      display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;
+    }
+    .prompt-label span {
+      font-size:11px; color:var(--text3); font-weight:700;
+      text-transform:uppercase; letter-spacing:.06em;
+    }
+    .btn-copy {
+      background:var(--brand-accent); color:#FFF; border:none;
+      padding:6px 14px; border-radius:20px; cursor:pointer;
+      font-family:inherit; font-size:12px; font-weight:600; transition:all .2s;
+    }
+    .btn-copy:hover { background:#016B53; }
+    .btn-copy.copied { background:var(--ok); }
+    .prompt-box {
+      background:var(--bg-light); border:1px solid var(--border);
+      border-radius:8px; padding:16px 18px;
+      font-family:'DM Mono',monospace; font-size:13px; line-height:1.7;
+      white-space:pre-wrap; word-break:break-word;
+      max-height:280px; overflow-y:auto; color:var(--text);
+    }
+
+    /* Expected output */
+    .expected {
+      background:#F1F8E9; border:1px solid #DCEDC8;
+      border-radius:8px; padding:12px 16px; margin-top:16px;
+    }
+    .expected-label { font-size:11px; color:var(--ok); font-weight:700; text-transform:uppercase; letter-spacing:.06em; }
+    .expected-text { font-size:13px; color:var(--text2); line-height:1.6; margin-top:4px; }
+
+    /* Warning */
+    .warning {
+      background:#FFF8E1; border:1px solid #FFE082;
+      border-radius:8px; padding:12px 16px; margin-bottom:16px;
+      font-size:13px; color:#F57F17;
+    }
+
+    /* Tips */
+    .tips { margin-top:14px; }
+    .tip {
+      font-size:13px; color:var(--text2); line-height:1.6;
+      padding-left:14px; border-left:3px solid var(--border); margin-bottom:8px;
+    }
+
+    /* Nav buttons */
+    .nav-btns { display:flex; justify-content:space-between; margin-top:20px; }
+    .btn-nav {
+      padding:12px 24px; border-radius:24px;
+      font-family:inherit; font-size:14px; font-weight:600; cursor:pointer; transition:all .2s;
+    }
+    .btn-prev {
+      background:transparent; border:2px solid var(--border2); color:var(--text2);
+    }
+    .btn-prev:hover { border-color:var(--brand-dark); color:var(--brand-dark); }
+    .btn-prev:disabled { color:var(--text3); border-color:var(--border); cursor:default; }
+    .btn-next { border:none; color:#FFF; font-weight:700; }
+    .btn-next:hover { filter:brightness(1.1); }
+    .btn-next:disabled { background:var(--border)!important; color:var(--text3); cursor:default; }
+
+    /* FAQ */
+    .faq { margin-top:36px; }
+    .faq h3 { font-size:18px; font-weight:700; margin-bottom:14px; }
+    .faq-item {
+      background:var(--bg-light); border:1px solid var(--border);
+      border-radius:10px; margin-bottom:8px; overflow:hidden;
+    }
+    .faq-q {
+      width:100%; text-align:left; padding:14px 18px;
+      background:transparent; border:none; cursor:pointer;
+      display:flex; justify-content:space-between; align-items:center;
+      font-family:inherit; font-size:14px; font-weight:600; color:var(--text);
+    }
+    .faq-a {
+      padding:0 18px 14px; font-size:13px; color:var(--text2);
+      line-height:1.7; display:none;
+    }
+    .faq-item.open .faq-a { display:block; }
+    .faq-item.open .faq-toggle { transform:rotate(45deg); }
+    .faq-toggle { color:var(--text3); font-size:20px; transition:transform .2s; }
+
+    /* Footer */
+    .site-footer {
+      background:var(--brand-dark); color:#FFF; padding:32px;
+      text-align:center; font-size:13px; margin-top:48px;
+    }
+    .site-footer a { color:#A3D9C2; text-decoration:none; }
+  </style>
+</head>
+<body>
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <div class="topbar-logo" onclick="goBack()">
+          <span style="font-size:30px;font-weight:700;letter-spacing:-.02em;color:#0B2026">summa</span>
+          <span style="font-size:14px;font-weight:500;color:#6F6F6F;margin-left:12px;letter-spacing:0;word-spacing:2px;white-space:nowrap">× Databricks · Workshop Genie Code</span>
+        </div>
+        <nav class="topbar-nav" id="topnav">
+          <a href="#" class="active">Workshop</a>
+          <a href="https://github.com/njimenezr/genie-code-workshop-summa" target="_blank">Repo</a>
+          <a href="https://docs.databricks.com/aws/en/genie-code" target="_blank">Docs Genie Code</a>
+        </nav>
+      </div>
+      <a class="btn-enter" href="https://www.databricks.com/learn/free-edition" target="_blank" style="text-decoration:none">Free Edition</a>
+    </div>
+  </div>
+
+  <div id="app"></div>
+
+  <!-- FOOTER -->
+  <div class="site-footer">
+    Workshop Genie Code — Summa &amp; <a href="https://www.databricks.com">Databricks</a> — Medellín, 2026 · Datos 100% sintéticos
+  </div>
+
+  <script>
+const $ = s => document.querySelector(s);
+const COLORS = {"arranque": "#FF3621", "ingenieria": "#FF6D00", "analitica-bi": "#00A972", "ciencia-datos": "#8E44AD", "gobierno-calidad": "#1B3139"};
+const TRACK_IMAGES = {"arranque": "img/databricks-symbol.svg", "ingenieria": "img/track-engineering.svg", "analitica-bi": "img/track-bi.svg", "ciencia-datos": "img/track-datascience.svg", "gobierno-calidad": "img/track-governance.svg"};
+
+// Datos embebidos — no requiere servidor
+const TRACKS_DATA = {"tracks": [{"id": "arranque", "title": "0 · Arranque", "subtitle": "Free Edition, datos y primeros pasos con Genie Code", "description": "Todos juntos (25 min). Crea tu workspace gratuito, clona el repo, genera los datos sintéticos de Summa y aprende a trabajar con Genie Code: modo agente, menciones con @, comandos con / e instrucciones de usuario.", "icon": "🚀", "color": "#FF3621", "estimatedMinutes": 25, "steps": [{"id": "arranque-step-1", "stepNumber": 1, "title": "Crea tu workspace de Databricks Free Edition", "description": "Entra a la página de Free Edition y regístrate con tu correo (personal o corporativo). En 1–2 minutos tienes tu propio workspace, con serverless y Genie Code incluidos.", "prompt": "1. Abre https://www.databricks.com/learn/free-edition y haz clic en \"Sign up\".\n2. Regístrate con tu correo y verifica el código que te llega.\n3. Cuando cargue el workspace, revisa que veas en la barra lateral: Workspace, Catalog, SQL Editor, Jobs & Pipelines.", "expectedOutput": "Tu workspace abierto en el navegador con la página de inicio de Databricks.", "tips": ["Si ya tienes cuenta de Free Edition, úsala.", "Límites de Free Edition: https://docs.databricks.com/aws/en/getting-started/free-edition-limitations"], "warningNote": null}, {"id": "arranque-step-2", "stepNumber": 2, "title": "Clona el repo del workshop como Git folder", "description": "El repo trae el notebook de setup, el código legacy y el context pack de Summa.", "prompt": "1. Ve a Workspace → Home (tu carpeta de usuario).\n2. Clic en \"Create\" → \"Git folder\".\n3. Git repository URL: https://github.com/njimenezr/genie-code-workshop-summa\n4. Clic en \"Create Git folder\".", "expectedOutput": "Una carpeta genie-code-workshop-summa en tu Home con 00_setup_datos_summa, legacy/ y context_pack/.", "tips": ["Git folders: https://docs.databricks.com/aws/en/repos/git-operations-with-repos"], "warningNote": null}, {"id": "arranque-step-3", "stepNumber": 3, "title": "Genera tus datos (Run all)", "description": "Abre 00_setup_datos_summa, conéctalo a Serverless y ejecuta todo. Crea 7 tablas en workspace.summa, un Volume con archivos crudos y copia el context pack a tus instrucciones de Genie Code.", "prompt": "1. Abre el notebook 00_setup_datos_summa.\n2. Arriba a la derecha selecciona \"Serverless\" como compute.\n3. Clic en \"Run all\".\n4. Mientras corre (~2–3 min), lee el glosario en context_pack/instrucciones_genie_code_summa.md.", "expectedOutput": "✅ para las 7 tablas (dim_empresa_cliente, dim_colaborador, fact_nomina, dim_proveedor, fact_orden_compra, fact_factura_proveedor, fact_caso_mesa_ayuda), el Volume raw y las instrucciones de Genie Code.", "tips": ["Los datos tienen problemas de calidad a propósito. No los arregles todavía: encontrarlos es parte del workshop.", "Si la copia de instrucciones falla, pégalas a mano: Genie Code → ⚙️ → Instructions."], "warningNote": null}, {"id": "arranque-step-4", "stepNumber": 4, "title": "Conoce Genie Code: chat, modo agente, @ y /", "description": "Abre un notebook nuevo y el panel de Genie Code (ícono ✨ arriba a la derecha). Activa el modo Agent. El modo agente planea, escribe celdas, las ejecuta y corrige errores solo.", "prompt": "@dim_empresa_cliente @fact_caso_mesa_ayuda\nExplícame qué contienen estas dos tablas, cómo se relacionan y muéstrame\nel número de casos por empresa y torre en 2026. Usa el glosario de mis instrucciones.", "expectedOutput": "Genie Code describe las tablas, propone un JOIN por empresa_id, crea y ejecuta una celda con el conteo y lo explica en español.", "tips": ["@ referencia tablas, archivos y notebooks. / abre comandos: /explain, /fix, /doc, /optimize, /findTables.", "Revisa el plan que propone antes de aprobarlo: tú sigues siendo el responsable del código.", "Genie Code: https://docs.databricks.com/aws/en/genie-code"], "warningNote": null}, {"id": "arranque-step-5", "stepNumber": 5, "title": "Diagnostica un error", "description": "Ejecuta una consulta con un error a propósito y usa Diagnose Error para que Genie Code la corrija.", "prompt": "SELECT empresa, COUNT(*) AS casos\nFROM workspace.summa.fact_caso_mesa_ayuda\nWHERE fecha_apertura >= '2026-09-01'\nGROUP BY empresa", "expectedOutput": "La celda falla (la columna se llama empresa_id). Clic en 'Diagnose error': Genie Code explica la causa y propone el fix.", "tips": ["Diagnose Error funciona en notebooks y en el SQL Editor."], "warningNote": null}, {"id": "arranque-step-6", "stepNumber": 6, "title": "Elige tu track", "description": "Vuelve a la página principal de esta guía y elige el track de tu rol. Cada track dura ~110 minutos. Si terminas antes, prueba los pasos de otro track.", "prompt": "⚙️ Ingeniería · 📊 Analítica y BI · 🧠 Ciencia de datos · 🛡️ Gobierno y calidad", "expectedOutput": "Estás en el track que más se parece a tu día a día.", "tips": ["No hay un único resultado correcto: lo que importa es que entiendas qué genera Genie Code y por qué."], "warningNote": null}], "faq": [{"question": "No me aparece Serverless", "answer": "Free Edition solo tiene serverless; si no aparece, refresca la página o espera 1–2 minutos después de crear el workspace."}, {"question": "Genie Code no responde o dice que alcanzó un límite", "answer": "Free Edition tiene una cuota diaria de uso justo. Espera unos minutos y reintenta con prompts más concretos."}], "participantCount": 0}, {"id": "ingenieria", "title": "Ingeniería de datos", "subtitle": "Del JSON de facturación electrónica al cierre mensual", "description": "Ingesta de facturas electrónicas en capas bronze, silver y gold, Lakeflow Pipeline con expectations, revisión y optimización de un notebook legacy de conciliación, y un Job de cierre mensual. Todo con el modo agente de Genie Code.", "icon": "⚙️", "color": "#FF6D00", "estimatedMinutes": 110, "steps": [{"id": "ingenieria-step-1", "stepNumber": 1, "title": "Explora el landscape de datos", "description": "Antes de construir, entiende qué hay. Pide a Genie Code un perfil de todas las tablas y un modelo de relaciones.", "prompt": "Explora todas las tablas del schema workspace.summa. Para cada una dime: número de filas, llave primaria\nprobable, llaves foráneas hacia otras tablas, columnas con nulos y rango de fechas.\nAl final dibújame el modelo de relaciones como un diagrama Mermaid.", "expectedOutput": "Una tabla resumen por tabla y un diagrama Mermaid con empresa → colaborador → nómina, proveedor → orden → factura y empresa → caso.", "tips": ["El modo agente puede ejecutar varias celdas seguidas; revisa cada una.", "Si te habla de inconsistencias (duplicados, nulos), anótalas: las usarás más adelante."], "warningNote": null}, {"id": "ingenieria-step-2", "stepNumber": 2, "title": "Ingesta bronze de facturas electrónicas", "description": "En el Volume hay 12 archivos JSON (uno por día de diciembre) con facturas electrónicas anidadas. Llévalos a una tabla bronze sin perder nada.", "prompt": "Lee los archivos JSON de /Volumes/workspace/summa/raw/facturas_electronicas/ con read_files\n(o Auto Loader) y crea la tabla workspace.summa.bronze_factura_electronica.\nRequisitos: conservar el registro crudo, agregar columnas _archivo_origen y _fecha_ingesta,\ny guardar en _rescued_data cualquier campo que no cuadre con el esquema. Muéstrame cuántos registros\nllegaron por archivo y cuántos tienen _rescued_data.", "expectedOutput": "Tabla bronze con ~1.800 registros, metadatos de archivo y algunas filas con _rescued_data (montos que llegaron como texto con coma decimal).", "tips": ["read_files: https://docs.databricks.com/aws/en/sql/language-manual/functions/read_files", "Pregúntale a Genie Code la diferencia entre read_files y Auto Loader y cuándo usar cada uno."], "warningNote": null}, {"id": "ingenieria-step-3", "stepNumber": 3, "title": "Silver: aplanar, tipar y validar", "description": "Convierte el JSON anidado en una tabla limpia y separa lo que no pasa las validaciones.", "prompt": "Crea workspace.summa.silver_factura_electronica a partir de la bronze:\n- Aplana emisor, receptor y totales; explota detalle en una tabla hija silver_factura_detalle.\n- Separa el NIT del emisor en nit y digito_verificacion y valida el DV con el algoritmo de la DIAN.\n- Convierte valor_total a DECIMAL(18,2) aunque venga como texto con coma decimal.\n- Deduplica por cufe.\nLas facturas con NIT nulo, DV inválido o sin orden_compra van a silver_factura_cuarentena con una\ncolumna motivo_rechazo. Dame el conteo de válidas vs. cuarentena por motivo.", "expectedOutput": "Dos tablas silver y una de cuarentena (~5% de los registros) con motivos claros: NIT faltante, monto mal formado o sin orden de compra.", "tips": ["Pide que la validación del DV quede como una función SQL de Unity Catalog reutilizable (workspace.summa.fn_dv_nit): la usarás en Gobierno.", "Funciones SQL en UC: https://docs.databricks.com/aws/en/udf/unity-catalog"], "warningNote": null}, {"id": "ingenieria-step-4", "stepNumber": 4, "title": "Conviértelo en un Lakeflow Pipeline con expectations", "description": "Lo que hiciste en notebook pásalo a un pipeline declarativo con reglas de calidad. Crea un pipeline nuevo (Jobs & Pipelines → Create → ETL pipeline) y usa Genie Code dentro del editor.", "prompt": "En este pipeline crea, en SQL, el flujo bronze → silver de facturas electrónicas que hicimos en el notebook:\n- bronze_factura_electronica_sdp como streaming table con read_files desde el Volume.\n- silver_factura_electronica_sdp con expectations:\n  nit_presente (EXPECT emisor_nit IS NOT NULL) ON VIOLATION DROP ROW,\n  valor_positivo (valor_total > 0) ON VIOLATION DROP ROW,\n  con_orden (orden_compra IS NOT NULL) solo para monitorear (sin drop).\n- Una materialized view gold_facturacion_diaria por empresa, día y moneda.\nCatálogo workspace, schema summa.", "expectedOutput": "Pipeline con 3 datasets que corre en serverless. En la gráfica del pipeline ves los registros que pasan y fallan cada expectation.", "tips": ["Free Edition permite un pipeline activo por tipo. Si ya tienes uno, bórralo o reutilízalo.", "Expectations: https://docs.databricks.com/aws/en/ldp/expectations", "Lakeflow Pipelines Editor: https://docs.databricks.com/aws/en/ldp/multi-file-editor"], "warningNote": "Si el pipeline falla por cuota, sigue con el paso 5 y vuelve después."}, {"id": "ingenieria-step-5", "stepNumber": 5, "title": "Revisa y optimiza el notebook legacy de conciliación", "description": "Abre legacy/conciliacion_facturas_v1. Finanzas dice que tarda mucho y que los totales no cuadran. No lo leas tú: pídele a Genie Code una revisión de código.", "prompt": "Revisa este notebook como lo haría un ingeniero senior. Encuentra:\n1. Problemas de rendimiento.\n2. Errores de lógica de negocio que expliquen por qué a Finanzas no le cuadran los totales.\n3. Casos que el código ignora en silencio.\nLuego reescríbelo en PySpark o SQL sin bucles, con la misma salida corregida, y compara los resultados\nv1 vs. v2 en una tabla.", "expectedOutput": "Al menos 5 problemas (rendimiento y negocio), entre ellos el que explica por qué casi todas las facturas salen DIFERENCIA, y una v2 en Spark que corre en segundos.", "tips": ["Prueba también /optimize sobre una celda concreta.", "Pregunta '¿por qué casi todas las facturas salen DIFERENCIA?' antes de pedir el rewrite: así ves el razonamiento."], "warningNote": null}, {"id": "ingenieria-step-6", "stepNumber": 6, "title": "Gold: conciliación de tres vías y facturas duplicadas", "description": "Construye la tabla que Cuentas por Pagar necesita para el cierre: cada factura contra su orden de compra, más alertas de pago duplicado.", "prompt": "Crea workspace.summa.gold_conciliacion_facturas uniendo fact_factura_proveedor con fact_orden_compra\ny dim_proveedor. Para cada factura calcula: diferencia_pct contra la orden (sobre valor bruto, sin IVA),\nestado_conciliacion (OK si |diferencia_pct| <= 2%, DIFERENCIA, SIN_ORDEN), flag posible_duplicada\n(mismo proveedor_id + numero_factura) y flag proveedor_sin_debida_diligencia.\nDespués dame un resumen por empresa y moneda con el monto en riesgo por pagos duplicados ya pagados.", "expectedOutput": "120 facturas duplicadas (70 ya pagadas dos veces), ~80 con diferencia mayor al 2%, 50 sin orden, y el monto en riesgo por empresa y moneda.", "tips": ["Pide que use liquid clustering por empresa_id y fecha_emision y que te explique por qué no conviene particionar.", "Liquid clustering: https://docs.databricks.com/aws/en/delta/clustering"], "warningNote": null}, {"id": "ingenieria-step-7", "stepNumber": 7, "title": "Orquesta el cierre mensual como Job", "description": "Arma un Job que corra el pipeline, la conciliación y una validación final, programado para el primer día hábil del mes.", "prompt": "Crea un Job de Lakeflow llamado \"cierre_mensual_cxp\" con estas tareas:\n1. Ejecutar el pipeline de facturas electrónicas.\n2. Ejecutar un notebook que recalcula gold_conciliacion_facturas.\n3. Una tarea SQL que falle si hay facturas duplicadas pagadas en el mes (para que el Job quede en rojo y alerte).\nProgramación: día 1 de cada mes a las 6:00 a.m. hora de Bogotá. Notificación por correo si falla.\nDame el JSON o YAML del Job y dime cómo crearlo desde la UI.", "expectedOutput": "Definición de Job con 3 tareas dependientes y su schedule. Puedes crearlo en Jobs & Pipelines → Create → Job.", "tips": ["Free Edition limita a 5 tareas concurrentes: suficiente para este Job.", "Jobs: https://docs.databricks.com/aws/en/jobs"], "warningNote": null}, {"id": "ingenieria-step-8", "stepNumber": 8, "title": "Documenta lo que construiste", "description": "Que el próximo ingeniero no tenga que adivinar. Genie Code puede documentar notebooks y tablas.", "prompt": "/doc\nAdemás, genera un README en markdown para este flujo de facturación electrónica: objetivo, tablas\npor capa (bronze, silver, gold), reglas de calidad, cómo correrlo y cómo reprocesar un día.\nAgrega comentarios de tabla y columna (COMMENT ON) a las tablas silver y gold que creamos.", "expectedOutput": "Celdas documentadas, un README y comentarios visibles en Catalog Explorer.", "tips": ["En Catalog Explorer también puedes usar 'AI generate' para comentarios de columnas."], "warningNote": null}, {"id": "ingenieria-step-9", "stepNumber": 9, "title": "Reflexión: ¿dónde aplicas esto el lunes?", "description": "Cierra el track pensando en tu trabajo real. Usa Genie Code para convertir lo que hiciste hoy en un plan para un proceso de Summa.", "prompt": "Con base en todo lo que construimos en esta sesión, ayúdame a armar un plan de 3 pasos para aplicar\nlo mismo en un proceso real de mi equipo: [describe aquí tu proceso, por ejemplo \"el reporte mensual de\nrotación que hoy hacemos en Excel\" o \"la validación de proveedores antes de pagar\"].\nPara cada paso dime: qué construir en Databricks, qué funcionalidad de Genie Code me ahorra más tiempo,\ny qué riesgo o dependencia debo resolver primero.", "expectedOutput": "Un plan corto, concreto y aterrizado a tu proceso. Compártelo con el grupo en el cierre.", "tips": ["Escribe el proceso con tus palabras: Genie Code funciona mejor con contexto real que con descripciones genéricas."], "warningNote": null}], "faq": [{"question": "read_files no encuentra los archivos", "answer": "Verifica la ruta exacta: /Volumes/workspace/summa/raw/facturas_electronicas/. Si no existe, vuelve a correr el setup."}, {"question": "El modo agente ejecuta celdas que no quiero", "answer": "Puedes rechazar cada paso del plan o pedirle 'muéstrame el código sin ejecutarlo'."}], "participantCount": 0}, {"id": "analitica-bi", "title": "Analítica y BI", "subtitle": "Del reporte en Excel a un Genie Agent de Gestión Humana", "description": "SQL desde lenguaje natural, análisis de ANS de las mesas de ayuda, conciliación contra el reporte Excel de Gestión Humana, Metric Views, un Genie Agent para el área y un dashboard AI/BI generado por Genie Code.", "icon": "📊", "color": "#00A972", "estimatedMinutes": 110, "steps": [{"id": "analitica-bi-step-1", "stepNumber": 1, "title": "De pregunta de negocio a SQL", "description": "Abre el SQL Editor (barra lateral), elige el warehouse serverless y abre Genie Code. Pregunta como lo haría un líder de servicio.", "prompt": "¿Cuál es el % de cumplimiento de ANS, el % de resolución en primer contacto y el NPS por torre\ny por mes en 2026? Usa las definiciones de mis instrucciones. Ordena por torre y mes.", "expectedOutput": "Una consulta sobre fact_caso_mesa_ayuda con ANS ~91%, NPS calculado como % promotores − % detractores y resultado por torre y mes.", "tips": ["Revisa cómo calculó el NPS: si promedió el puntaje, corrígelo. Ese es el tipo de error que un analista debe atrapar.", "Genie Code en el SQL Editor: https://docs.databricks.com/aws/en/genie-code/use-genie-code"], "warningNote": null}, {"id": "analitica-bi-step-2", "stepNumber": 2, "title": "Encuentra la anomalía", "description": "Algo pasó en algún momento del año en una de las mesas. Investígalo con Genie Code sin decirle dónde está.", "prompt": "Revisa el cumplimiento de ANS semanal por torre en 2026 y dime si hay alguna semana anómala.\nSi la hay, haz drill-down por canal, prioridad y empresa para explicar qué pasó, y estima cuántos\ncasos incumplieron ANS por encima de lo normal.", "expectedOutput": "Una torre y una semana concretas con una caída clara de ANS, explicada por canal y prioridad. Compara tu hallazgo con el de tu vecino.", "tips": ["Pídele que lo grafique: los resultados del SQL Editor tienen visualizaciones."], "warningNote": null}, {"id": "analitica-bi-step-3", "stepNumber": 3, "title": "Reconstruye el reporte Excel de Gestión Humana", "description": "Gestión Humana arma a mano un reporte mensual en Excel. El de agosto está en el Volume. Reconstrúyelo con SQL y concílialo.", "prompt": "Lee el CSV /Volumes/workspace/summa/raw/reportes_excel/reporte_gestion_humana_2026-08.csv con read_files.\nLuego calcula los mismos indicadores para agosto 2026 desde fact_nomina y dim_colaborador:\nheadcount, ingresos, retiros, rotación %, días de incapacidad, ausentismo % y costo de nómina devengado,\npor empresa. Compara tu resultado contra el Excel en una sola tabla con la diferencia por indicador\ny dime qué empresa no cuadra y por qué.", "expectedOutput": "Una tabla Excel vs. Databricks por empresa e indicador. Casi todo cuadra; una empresa no, y Genie Code te ayuda a explicar la causa raíz en los datos.", "tips": ["Ojo con la moneda: no sumes COP con USD.", "Este es el caso real que el equipo quiere resolver: pasar del Excel manual a datos gobernados en la capa gold."], "warningNote": null}, {"id": "analitica-bi-step-4", "stepNumber": 4, "title": "Metric View de Gestión Humana", "description": "Define los KPIs una sola vez, gobernados en Unity Catalog, para que el dashboard, Genie y Excel usen la misma definición.", "prompt": "Crea una metric view workspace.summa.mv_gestion_humana en YAML sobre fact_nomina (deduplicada)\nunida con dim_colaborador y dim_empresa_cliente.\nDimensiones: periodo, empresa, país, moneda, nivel, área, tipo_contrato.\nMedidas: headcount (colaboradores distintos), costo_nomina_devengado, horas_extra,\ndias_incapacidad, ausentismo_pct, salario_promedio.\nIncluye sinónimos en español (por ejemplo \"planta de personal\" para headcount) y comentarios de cada medida.\nLuego consúltala con MEASURE() para agosto por empresa.", "expectedOutput": "Una metric view creada con CREATE VIEW ... WITH METRICS LANGUAGE YAML y una consulta que devuelve los mismos números del Excel (ya sin el duplicado).", "tips": ["Metric views: https://docs.databricks.com/aws/en/metric-views", "Pregunta cómo manejar la deduplicación: en la fuente (una vista silver) o en el filtro de la metric view."], "warningNote": null}, {"id": "analitica-bi-step-5", "stepNumber": 5, "title": "Metric View de la mesa de ayuda", "description": "Haz lo mismo para los indicadores de servicio.", "prompt": "Crea workspace.summa.mv_mesa_ayuda sobre fact_caso_mesa_ayuda con dim_empresa_cliente.\nDimensiones: fecha de apertura (día, semana, mes), torre, canal, prioridad, categoría, empresa.\nMedidas: casos, pct_cumple_ans, pct_primer_contacto, nps (promotores − detractores), horas_promedio_resolucion.", "expectedOutput": "Una segunda metric view lista para el dashboard y el Genie Agent.", "tips": ["El NPS no es un promedio: define la medida con conteos condicionales."], "warningNote": null}, {"id": "analitica-bi-step-6", "stepNumber": 6, "title": "Crea un Genie Agent para Gestión Humana", "description": "Este es el reemplazo del reporte en Excel: que el área pregunte en lenguaje natural sobre la capa gold. Crea el agente en Genie → New, agrega las dos metric views y usa Genie Code para escribir las instrucciones.", "prompt": "Escribe las instrucciones para un Genie Agent \"Analítica de Gestión Humana\" que usa mv_gestion_humana:\n- Contexto del negocio (centro de servicios compartidos, empresas cliente, monedas).\n- Reglas: responder en español, nunca sumar monedas distintas, no mostrar datos de personas individuales.\n- Definiciones de rotación, ausentismo y costo de nómina.\n- 5 preguntas de ejemplo con su SQL esperado para usar como benchmarks, por ejemplo\n  \"¿Cuál fue la rotación de Cementos Andinos en el tercer trimestre?\".", "expectedOutput": "Instrucciones y 5 preguntas con SQL que pegas en Configure → Instructions y en Benchmarks del Genie Agent. Pruébalo con una pregunta del reporte de agosto.", "tips": ["Genie Agents: https://docs.databricks.com/aws/en/genie", "Corre los benchmarks: te dicen qué % de preguntas responde bien el agente antes de dárselo al área."], "warningNote": null}, {"id": "analitica-bi-step-7", "stepNumber": 7, "title": "Genera un dashboard AI/BI", "description": "Crea un dashboard nuevo (Dashboards → Create) y pídele a Genie Code que lo construya completo.", "prompt": "Construye un dashboard de dos páginas:\nPágina 1 \"Servicio\": KPIs de casos, % ANS, % primer contacto y NPS; tendencia semanal de ANS por torre;\ncasos por canal; tabla de empresas con peor ANS. Filtros: torre, empresa y rango de fechas.\nPágina 2 \"Gestión Humana\": headcount y costo de nómina por empresa y mes (separado por moneda), rotación y\nausentismo por nivel. Usa las metric views mv_mesa_ayuda y mv_gestion_humana.", "expectedOutput": "Un dashboard de 2 páginas con filtros funcionando. La semana anómala de septiembre se ve en la tendencia.", "tips": ["Dashboards AI/BI: https://docs.databricks.com/aws/en/dashboards"], "warningNote": null}, {"id": "analitica-bi-step-8", "stepNumber": 8, "title": "AI Functions sobre el texto de los casos", "description": "Los casos tienen texto libre. Saca información sin entrenar un modelo.", "prompt": "Sobre una muestra de 200 casos de fact_caso_mesa_ayuda de la torre TI, usa ai_analyze_sentiment\ny ai_classify para clasificar la descripción en: Acceso y contraseñas, Hardware, Software y licencias,\nRed y conectividad, Ciberseguridad. Compara la clasificación contra la columna categoria\n(donde no es nula) y dame la precisión.", "expectedOutput": "Una consulta con AI Functions, la precisión de la clasificación (normalmente >85%) y casos urgentes con sentimiento negativo.", "tips": ["AI Functions: https://docs.databricks.com/aws/en/large-language-models/ai-functions", "Usa LIMIT: en Free Edition las AI Functions tienen cuota."], "warningNote": "Si ai_classify no está disponible o alcanza la cuota, pasa al siguiente paso."}, {"id": "analitica-bi-step-9", "stepNumber": 9, "title": "Reflexión: ¿dónde aplicas esto el lunes?", "description": "Cierra el track pensando en tu trabajo real. Usa Genie Code para convertir lo que hiciste hoy en un plan para un proceso de Summa.", "prompt": "Con base en todo lo que construimos en esta sesión, ayúdame a armar un plan de 3 pasos para aplicar\nlo mismo en un proceso real de mi equipo: [describe aquí tu proceso, por ejemplo \"el reporte mensual de\nrotación que hoy hacemos en Excel\" o \"la validación de proveedores antes de pagar\"].\nPara cada paso dime: qué construir en Databricks, qué funcionalidad de Genie Code me ahorra más tiempo,\ny qué riesgo o dependencia debo resolver primero.", "expectedOutput": "Un plan corto, concreto y aterrizado a tu proceso. Compártelo con el grupo en el cierre.", "tips": ["Escribe el proceso con tus palabras: Genie Code funciona mejor con contexto real que con descripciones genéricas."], "warningNote": null}], "faq": [{"question": "No sé qué warehouse usar", "answer": "Free Edition trae un solo SQL warehouse serverless (2X-Small). Selecciónalo arriba a la derecha del SQL Editor."}, {"question": "La metric view falla al crearse", "answer": "Pega el error en Genie Code con Diagnose Error. Lo más común es la indentación del YAML o una columna mal nombrada en el JOIN."}], "participantCount": 0}, {"id": "ciencia-datos", "title": "Ciencia de datos", "subtitle": "Pronóstico de demanda, rotación y facturas anómalas", "description": "Usa el agente de ciencia de datos de Genie Code: análisis exploratorio, clasificación automática de casos, pronóstico de demanda de la mesa de ayuda, modelo de riesgo de rotación con MLflow y Unity Catalog, y detección de facturas anómalas.", "icon": "🧠", "color": "#8E44AD", "estimatedMinutes": 110, "steps": [{"id": "ciencia-datos-step-1", "stepNumber": 1, "title": "Análisis exploratorio con el agente", "description": "Crea un notebook nuevo, abre Genie Code en modo Agent y pídele un análisis exploratorio completo sin decirle qué graficar.", "prompt": "Haz un análisis exploratorio de workspace.summa.fact_caso_mesa_ayuda: distribución por torre, canal y\nprioridad; estacionalidad por día de la semana y hora; relación entre horas de resolución, ANS y NPS;\ny calidad de datos (nulos, valores raros). Termina con 5 hallazgos de negocio para el líder de la mesa.", "expectedOutput": "Un notebook con gráficas, la semana anómala de TI en septiembre, el 40% de casos sin categoría y la relación entre ANS incumplido y NPS bajo.", "tips": ["Modo agente (incluye ciencia de datos): https://docs.databricks.com/aws/en/genie-code/agent-mode", "El agente decide qué celdas crear; pídele que explique cada gráfica en una línea."], "warningNote": null}, {"id": "ciencia-datos-step-2", "stepNumber": 2, "title": "Clasifica los casos sin categoría", "description": "El 40% de los casos llega sin categoría. Compara un modelo clásico contra AI Functions.", "prompt": "Entrena un clasificador de texto (TF-IDF + regresión logística con scikit-learn) que prediga categoria\na partir de descripcion y torre, usando los casos que sí tienen categoría. Mide accuracy y F1 por clase\nen un conjunto de prueba. Luego compara contra ai_classify en SQL sobre 200 casos del mismo conjunto.\nRegistra el experimento en MLflow y recomiéndame cuál usar en producción y por qué.", "expectedOutput": "Un experimento MLflow con métricas del modelo clásico (~95%) comparadas con ai_classify, y una recomendación sobre costo, latencia y mantenimiento.", "tips": ["MLflow tracking: https://docs.databricks.com/aws/en/mlflow/tracking", "Pide a Genie Code que use mlflow.sklearn.autolog()."], "warningNote": null}, {"id": "ciencia-datos-step-3", "stepNumber": 3, "title": "Pronostica la demanda de la mesa de ayuda", "description": "Para dimensionar el equipo de la mesa, pronostica el volumen semanal de casos por torre de diciembre a febrero.", "prompt": "Agrega fact_caso_mesa_ayuda a volumen semanal por torre. Pronostica las próximas 12 semanas por torre\ncon un modelo de series de tiempo (Prophet o statsmodels; si no está instalado, usa ai_forecast en SQL).\nExcluye o trata la semana anómala de septiembre. Grafica histórico + pronóstico con intervalos y dime\ncuántos agentes necesitaría TI si cada uno resuelve 45 casos por semana.", "expectedOutput": "Pronóstico con intervalos por torre y una estimación de capacidad para TI.", "tips": ["ai_forecast: https://docs.databricks.com/aws/en/sql/language-manual/functions/ai_forecast", "Pregunta por qué la semana anómala distorsiona el modelo y cómo tratarla."], "warningNote": null}, {"id": "ciencia-datos-step-4", "stepNumber": 4, "title": "Modelo de riesgo de rotación", "description": "¿Quiénes tienen más probabilidad de retirarse? Construye un modelo con nómina y datos del colaborador, cuidando la fuga de información.", "prompt": "Construye un dataset de entrenamiento a nivel colaborador: features calculadas con la nómina de\nenero a junio 2026 (salario relativo a su nivel y empresa, horas extra promedio, días de incapacidad,\nantigüedad, tipo de contrato, nivel, área) y target = se retiró entre julio y noviembre 2026.\nExcluye cualquier dato posterior a junio en las features. Entrena un modelo de gradient boosting\n(LightGBM o sklearn), regístralo en MLflow con métricas AUC y precision@10%, y muéstrame la importancia de variables.", "expectedOutput": "Un modelo registrado en MLflow con AUC y precision@10%, más la explicación de qué variables pesan. Lo importante es que Genie Code construya features sin fuga de información.", "tips": ["Pregunta a Genie Code: '¿hay fuga de información en mis features?'. Es la pregunta más importante de este paso.", "Excluye o trata las filas con salario nulo o negativo (son errores de calidad plantados)."], "warningNote": null}, {"id": "ciencia-datos-step-5", "stepNumber": 5, "title": "Registra el modelo en Unity Catalog y haz batch scoring", "description": "Lleva el mejor modelo a Unity Catalog con alias y genera la tabla de riesgo que usaría Gestión Humana.", "prompt": "Registra el mejor modelo de rotación en Unity Catalog como workspace.summa.modelo_riesgo_rotacion\ncon el alias \"champion\". Luego cárgalo por alias y genera workspace.summa.gold_riesgo_rotacion con\ncolaborador_id, empresa_id, area, nivel, probabilidad_retiro y segmento_riesgo (Alto/Medio/Bajo) para\nlos colaboradores activos. No incluyas nombres ni documento.", "expectedOutput": "Un modelo versionado en Catalog Explorer con alias champion y una tabla gold de riesgo sin PII.", "tips": ["Modelos en Unity Catalog: https://docs.databricks.com/aws/en/machine-learning/manage-model-lifecycle"], "warningNote": null}, {"id": "ciencia-datos-step-6", "stepNumber": 6, "title": "Detecta facturas anómalas", "description": "Abastecimiento quiere encontrar facturas raras antes de pagarlas. Usa un enfoque no supervisado.", "prompt": "Sobre fact_factura_proveedor unida con fact_orden_compra, construye features como: diferencia % contra la\norden, días entre emisión y pago, facturas del mismo proveedor y número, monto contra el histórico del\nproveedor. Entrena un Isolation Forest y lista las 50 facturas más anómalas con una explicación de por qué.\n¿Cuántas de las duplicadas o sobrefacturadas encontró?", "expectedOutput": "Un ranking de facturas anómalas donde aparecen las duplicadas, las sobrefacturadas y las pagadas antes de emitirse.", "tips": ["Compara contra reglas simples: a veces una regla SQL gana a un modelo. Pregúntale a Genie Code cuándo conviene cada uno."], "warningNote": null}, {"id": "ciencia-datos-step-7", "stepNumber": 7, "title": "(Opcional) Sirve el modelo", "description": "Si te sobra tiempo, publica el modelo de rotación como endpoint de Model Serving.", "prompt": "Crea un endpoint de Model Serving serverless para workspace.summa.modelo_riesgo_rotacion@champion,\ncon escalado a cero, y muéstrame cómo invocarlo con un ejemplo de colaborador en JSON.", "expectedOutput": "Un endpoint (o el JSON de configuración) y un ejemplo de invocación.", "tips": ["Model Serving: https://docs.databricks.com/aws/en/machine-learning/model-serving"], "warningNote": "Free Edition limita la cantidad de endpoints y algunos modelos. Si no se puede crear, quédate con el batch scoring."}, {"id": "ciencia-datos-step-8", "stepNumber": 8, "title": "Reflexión: ¿dónde aplicas esto el lunes?", "description": "Cierra el track pensando en tu trabajo real. Usa Genie Code para convertir lo que hiciste hoy en un plan para un proceso de Summa.", "prompt": "Con base en todo lo que construimos en esta sesión, ayúdame a armar un plan de 3 pasos para aplicar\nlo mismo en un proceso real de mi equipo: [describe aquí tu proceso, por ejemplo \"el reporte mensual de\nrotación que hoy hacemos en Excel\" o \"la validación de proveedores antes de pagar\"].\nPara cada paso dime: qué construir en Databricks, qué funcionalidad de Genie Code me ahorra más tiempo,\ny qué riesgo o dependencia debo resolver primero.", "expectedOutput": "Un plan corto, concreto y aterrizado a tu proceso. Compártelo con el grupo en el cierre.", "tips": ["Escribe el proceso con tus palabras: Genie Code funciona mejor con contexto real que con descripciones genéricas."], "warningNote": null}], "faq": [{"question": "No está instalada la librería X", "answer": "En serverless instala con %pip install <libreria> en una celda y luego dbutils.library.restartPython()."}, {"question": "El entrenamiento es lento", "answer": "Pide a Genie Code que use una muestra o menos iteraciones. El cómputo de Free Edition es limitado."}], "participantCount": 0}, {"id": "gobierno-calidad", "title": "Gobierno y calidad", "subtitle": "DQX, datos sensibles y acceso por empresa cliente", "description": "Perfilamiento y reglas de calidad con DQX (el framework que ya usa el equipo), scorecard de calidad, clasificación de datos sensibles, máscaras de columna, filtros de fila por empresa cliente (cada cliente ve solo lo suyo) y linaje.", "icon": "🛡️", "color": "#1B3139", "estimatedMinutes": 110, "steps": [{"id": "gobierno-calidad-step-1", "stepNumber": 1, "title": "Perfila las tablas con DQX", "description": "Crea un notebook nuevo. Instala DQX y pide a Genie Code que perfile las tablas y proponga reglas automáticamente.", "prompt": "Instala databricks-labs-dqx en este notebook serverless. Usa DQProfiler para perfilar dim_proveedor,\ndim_colaborador y fact_nomina de workspace.summa, y DQGenerator para generar reglas candidatas.\nMuéstrame las reglas generadas en YAML y explícame cuáles tienen sentido de negocio y cuáles no.", "expectedOutput": "Perfiles por columna y reglas candidatas en YAML (not null, rangos, valores permitidos), con criterio de negocio sobre cuáles dejar.", "tips": ["Después de %pip install corre dbutils.library.restartPython().", "DQX: https://databrickslabs.github.io/dqx/"], "warningNote": null}, {"id": "gobierno-calidad-step-2", "stepNumber": 2, "title": "Reglas de calidad para proveedores", "description": "Antes de pagarle a un proveedor hay que estar seguro de que está bien registrado. Escribe las reglas como metadata (YAML) para que el área las mantenga.", "prompt": "Define reglas DQX en YAML para workspace.summa.dim_proveedor:\n- nit y razon_social no nulos (error).\n- El dígito de verificación debe ser válido según el algoritmo DIAN (usa una regla sql_expression o una\n  función SQL workspace.summa.fn_dv_nit; créala si no existe) (error).\n- nit único (error).\n- Si estado = 'Activo', debida_diligencia debe ser 'Aprobada' (error).\n- correo_contacto con formato válido (warning).\nAplica las reglas con apply_checks_by_metadata_and_split y guarda las válidas en silver_proveedor y las\ninválidas en silver_proveedor_cuarentena. Dame el conteo por regla.", "expectedOutput": "~40 DV inválidos, 15 NIT duplicados (30 filas) y 60 proveedores activos sin debida diligencia aprobada en cuarentena, con el detalle de la regla que falló.", "tips": ["Pregunta la diferencia entre criticality error y warning en DQX y cómo se refleja en la tabla de cuarentena."], "warningNote": null}, {"id": "gobierno-calidad-step-3", "stepNumber": 3, "title": "Reglas para colaboradores y nómina", "description": "La precisión de nómina es un indicador clave del servicio. Mídelo con reglas.", "prompt": "Crea reglas DQX para dim_colaborador y fact_nomina:\n- dim_colaborador: numero_documento único por tipo_documento; fecha_nacimiento no futura y edad entre 16 y 80;\n  correo válido; salario_base > 0; si fecha_retiro no es nula, estado debe ser 'Retirado'.\n- fact_nomina: neto_pagado = devengado_total - deducciones_total (tolerancia 1); llave única\n  (colaborador_id, periodo); devengado_total > 0.\nAplica las reglas y calcula la precisión de nómina (% de registros que pasan) por empresa y periodo.\n¿Qué empresa y periodo tienen un problema de carga?", "expectedOutput": "Conteo de errores por regla en colaboradores y una precisión de nómina por empresa y periodo donde una combinación salta a la vista.", "tips": ["Piensa qué regla detectaría que una nómina se cargó dos veces."], "warningNote": null}, {"id": "gobierno-calidad-step-4", "stepNumber": 4, "title": "Scorecard de calidad", "description": "Consolida los resultados en una tabla que un líder entienda.", "prompt": "Construye workspace.summa.gold_dq_scorecard con: fecha_ejecucion, tabla, regla, criticidad, registros_evaluados,\nregistros_fallidos y pct_cumplimiento, a partir de los resultados de DQX de los pasos anteriores.\nDespués créame una consulta para un dashboard con el semáforo por tabla (verde ≥ 99%, amarillo ≥ 95%, rojo < 95%).", "expectedOutput": "Una tabla scorecard histórica y una consulta semáforo lista para un dashboard AI/BI.", "tips": ["Si quieres, pídele a Genie Code que cree un dashboard de una página sobre el scorecard."], "warningNote": null}, {"id": "gobierno-calidad-step-5", "stepNumber": 5, "title": "Clasifica y documenta datos sensibles", "description": "Antes de proteger, hay que saber qué es sensible. Usa Genie Code y los tags de Unity Catalog.", "prompt": "Revisa todas las columnas de workspace.summa y clasifícalas como PII directa, PII indirecta, financiera\nsensible o no sensible. Genera las sentencias ALTER TABLE ... ALTER COLUMN ... SET TAGS ('clasificacion' = '...')\ny COMMENT ON COLUMN con una descripción en español para dim_colaborador y dim_proveedor. Ejecútalas.", "expectedOutput": "Tags visibles en Catalog Explorer (numero_documento, correo, telefono, fecha_nacimiento, salario_base y cuenta_bancaria como sensibles) y comentarios de columna.", "tips": ["Tags en Unity Catalog: https://docs.databricks.com/aws/en/database-objects/tags", "En Catalog Explorer prueba también 'AI generate' para la descripción de la tabla."], "warningNote": null}, {"id": "gobierno-calidad-step-6", "stepNumber": 6, "title": "Enmascara columnas sensibles", "description": "El salario y el documento no deberían verse completos salvo para quien los necesita.", "prompt": "Crea funciones de máscara en workspace.summa:\n- fn_mask_documento: deja solo los últimos 4 dígitos.\n- fn_mask_salario: devuelve NULL salvo que el usuario esté en la tabla workspace.summa.seg_usuarios_nomina.\n- fn_mask_cuenta: deja los últimos 4 dígitos.\nAplícalas como column masks en dim_colaborador y dim_proveedor. Crea seg_usuarios_nomina vacía y\nmuéstrame la consulta antes y después de agregarme a esa tabla.", "expectedOutput": "Máscaras aplicadas: ves el documento enmascarado y el salario en NULL hasta que te agregas a la tabla de usuarios de nómina.", "tips": ["Filtros de fila y máscaras de columna: https://docs.databricks.com/aws/en/tables/row-and-column-filters", "En Free Edition no hay grupos de cuenta. Por eso usamos una tabla de control con current_user(); en producción usarías is_account_group_member()."], "warningNote": null}, {"id": "gobierno-calidad-step-7", "stepNumber": 7, "title": "Filtro de fila por empresa cliente", "description": "En un centro de servicios compartidos cada empresa cliente solo debe ver sus datos. Implementa ese aislamiento con un row filter.", "prompt": "Crea workspace.summa.seg_acceso_empresa(usuario STRING, empresa_id STRING) y una función de row filter\nfn_filtro_empresa(empresa_id) que permita ver la fila solo si current_user() tiene esa empresa asignada\n(o si tiene empresa_id = '*'). Aplica el filtro a fact_nomina, fact_caso_mesa_ayuda y fact_factura_proveedor.\nAsígname solo EMP04 y muéstrame cuántas filas veo antes y después. Luego asígname '*'.", "expectedOutput": "Con EMP04 asignada solo ves Energía del Valle en las 3 tablas. Con '*' ves todo. Esto demuestra la gobernanza multi-cliente.", "tips": ["Pregunta a Genie Code cómo se haría con ABAC (políticas sobre tags) para no repetir el filtro tabla por tabla.", "ABAC: https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac"], "warningNote": null}, {"id": "gobierno-calidad-step-8", "stepNumber": 8, "title": "Linaje e impacto", "description": "¿Qué se rompe si cambia fact_nomina? Revisa el linaje y documenta el impacto.", "prompt": "Abre en Catalog Explorer la pestaña Lineage de workspace.summa.fact_nomina. Luego pídeme una consulta a\nsystem.access.table_lineage (si está disponible) o al information_schema que liste todas las tablas y vistas\nque dependen de fact_nomina, y redacta una nota de impacto para el dueño de los datos.", "expectedOutput": "El grafo de linaje hacia la metric view, el scorecard y las tablas gold, más una nota de impacto en español.", "tips": ["Linaje: https://docs.databricks.com/aws/en/data-governance/unity-catalog/data-lineage"], "warningNote": null}, {"id": "gobierno-calidad-step-9", "stepNumber": 9, "title": "Agenda la calidad como Job", "description": "La calidad no es un ejercicio de una vez. Prográmala.", "prompt": "Convierte las reglas DQX de proveedores y nómina en un notebook parametrizado (tabla, ruta del YAML)\ny créame un Job \"dq_diario_summa\" que lo ejecute para las 3 tablas todos los días a las 5:00 a.m.\nhora de Bogotá y actualice gold_dq_scorecard. Si alguna regla de criticidad error baja del 95%, el Job debe fallar.", "expectedOutput": "Un notebook parametrizado y la definición del Job con 3 tareas y su schedule.", "tips": ["Jobs: https://docs.databricks.com/aws/en/jobs"], "warningNote": null}, {"id": "gobierno-calidad-step-10", "stepNumber": 10, "title": "Reflexión: ¿dónde aplicas esto el lunes?", "description": "Cierra el track pensando en tu trabajo real. Usa Genie Code para convertir lo que hiciste hoy en un plan para un proceso de Summa.", "prompt": "Con base en todo lo que construimos en esta sesión, ayúdame a armar un plan de 3 pasos para aplicar\nlo mismo en un proceso real de mi equipo: [describe aquí tu proceso, por ejemplo \"el reporte mensual de\nrotación que hoy hacemos en Excel\" o \"la validación de proveedores antes de pagar\"].\nPara cada paso dime: qué construir en Databricks, qué funcionalidad de Genie Code me ahorra más tiempo,\ny qué riesgo o dependencia debo resolver primero.", "expectedOutput": "Un plan corto, concreto y aterrizado a tu proceso. Compártelo con el grupo en el cierre.", "tips": ["Escribe el proceso con tus palabras: Genie Code funciona mejor con contexto real que con descripciones genéricas."], "warningNote": null}], "faq": [{"question": "pip install de DQX falla", "answer": "Free Edition limita la salida a internet a dominios confiables; PyPI está permitido. Reintenta y, si persiste, pide ayuda al facilitador."}, {"question": "Apliqué un row filter y ya no veo nada", "answer": "Revisa que tu correo esté en seg_acceso_empresa exactamente como lo devuelve SELECT current_user()."}], "participantCount": 0}]};
+
+const TRACKS_BY_ID = Object.fromEntries(TRACKS_DATA.tracks.map(t => [t.id, t]));
+
+let state = { view:'landing', tracks:[], trackData:null, step:0, done:{} };
+
+function loadProgress(id) {
+  try { return new Set(JSON.parse(localStorage.getItem('ws-'+id)||'[]')); } catch(e) { return new Set(); }
+}
+function saveProgress(id, set) {
+  try { localStorage.setItem('ws-'+id, JSON.stringify([...set])); } catch(e) {}
+}
+
+function init() {
+  state.tracks = TRACKS_DATA.tracks.map(t => ({
+    id: t.id,
+    title: t.title,
+    subtitle: t.subtitle,
+    description: t.description,
+    icon: t.icon,
+    color: t.color,
+    estimatedMinutes: t.estimatedMinutes,
+    stepCount: t.steps.length,
+    participantCount: t.participantCount || 0,
+  }));
+  render();
+}
+
+function selectTrack(id) {
+  state.trackData = TRACKS_BY_ID[id];
+  state.step = 0;
+  state.done = loadProgress(id);
+  state.view = 'track';
+  render();
+  window.scrollTo(0,0);
+}
+
+function goBack() {
+  state.view = 'landing';
+  state.trackData = null;
+  render();
+  window.scrollTo(0,0);
+}
+
+function setStep(i) {
+  state.step = i;
+  render();
+  document.querySelector('#app .step')?.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function toggleDone(stepId) {
+  if (state.done.has(stepId)) state.done.delete(stepId); else state.done.add(stepId);
+  saveProgress(state.trackData.id, state.done);
+  render();
+}
+
+function copyText(text, btn) {
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = '✓ Copiado';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copiar'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+function esc(s) { const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+
+function renderLanding() {
+  const cards = state.tracks.map(t => {
+    const c = COLORS[t.id]||'#DA291C';
+    const progress = loadProgress(t.id);
+    const pct = t.stepCount > 0 ? Math.round((progress.size / t.stepCount)*100) : 0;
+    const imgSrc = TRACK_IMAGES[t.id] || '';
+    return `
+    <div class="card" onclick="selectTrack('${t.id}')">
+      <div class="card-img" style="background:linear-gradient(145deg, ${c}05, ${c}0A)">
+        ${pct > 0 ? `<div class="card-badge">${pct}%</div>` : ''}
+        <img src="${imgSrc}" alt="${esc(t.title)}">
+      </div>
+      <div class="card-info">
+        <div class="card-name">${esc(t.title)}</div>
+        <div class="card-sub">${esc(t.subtitle)}</div>
+        <div class="card-meta-row">
+          <span>⏱ ${t.estimatedMinutes} min</span>
+          <span>📋 ${t.stepCount} pasos</span>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  return `
+    <div class="cat-strip">
+      <div class="cat-strip-inner">
+        <div class="cat-item active">
+          <div class="cat-icon"><img src="img/genie-lockup.svg" alt="Databricks Genie"></div>
+          <div class="cat-label">Genie Code<br>Workshop</div>
+        </div>
+        <div class="cat-item disabled">
+          <div class="cat-icon"><img src="img/databricks-symbol.svg" alt="Free Edition"></div>
+          <div class="cat-label">Databricks<br>Free Edition</div>
+        </div>
+        <div class="cat-item disabled">
+          <div class="cat-icon"><img src="img/databricks-symbol.svg" alt="Agenda"></div>
+          <div class="cat-label">Arranque 25' · Track 110'<br>Cierre 15'</div>
+        </div>
+      </div>
+    </div>
+    <div class="container">
+      <h1 class="section-title">Empieza por <b>0 · Arranque</b> y luego elige tu track</h1>
+      <div class="grid">${cards}</div>
+    </div>`;
+}
+
+function renderTrack() {
+  const t = state.trackData;
+  const c = COLORS[t.id]||'#DA291C';
+  const s = t.steps[state.step];
+  const isDone = state.done.has(s.id);
+  const pct = t.steps.length > 0 ? Math.round((state.done.size / t.steps.length)*100) : 0;
+
+  const pills = t.steps.map((st,i) => {
+    const d = state.done.has(st.id);
+    const act = i === state.step;
+    let cls = 'pill';
+    let sty = '';
+    if (d) cls += ' done';
+    if (act) { cls += ' active'; sty = `border-color:${c};${d?'':`background:${c}10;color:${c}`}`; }
+    return `<button class="${cls}" style="${sty}" onclick="setStep(${i})">${d?'✓':st.stepNumber}</button>`;
+  }).join('');
+
+  let promptHtml = '';
+  if (s.prompt) {
+    const escaped = s.prompt.replace(/\\/g,'\\\\').replace(/`/g,'\\`').replace(/\$/g,'\\$');
+    promptHtml = `
+      <div class="prompt-label">
+        <span>Prompt para Genie Code</span>
+        <button class="btn-copy" onclick="copyText(\`${escaped}\`, this)">Copiar</button>
+      </div>
+      <div class="prompt-box">${esc(s.prompt)}</div>`;
+  }
+
+  let expectedHtml = '';
+  if (s.expectedOutput) {
+    expectedHtml = `
+      <div class="expected">
+        <div class="expected-label">Resultado esperado</div>
+        <div class="expected-text">${esc(s.expectedOutput)}</div>
+      </div>`;
+  }
+
+  let warningHtml = '';
+  if (s.warningNote) {
+    warningHtml = `<div class="warning">⚠️ ${esc(s.warningNote)}</div>`;
+  }
+
+  let tipsHtml = '';
+  if (s.tips && s.tips.length) {
+    tipsHtml = `<div class="tips">${s.tips.map(tip => `<div class="tip">${esc(tip)}</div>`).join('')}</div>`;
+  }
+
+  let faqHtml = '';
+  if (t.faq && t.faq.length) {
+    const items = t.faq.map((f,i) => `
+      <div class="faq-item" onclick="this.classList.toggle('open')">
+        <button class="faq-q">${esc(f.question)}<span class="faq-toggle">+</span></button>
+        <div class="faq-a">${esc(f.answer)}</div>
+      </div>`).join('');
+    faqHtml = `<div class="faq"><h3>Preguntas frecuentes</h3>${items}</div>`;
+  }
+
+  return `
+    <div class="track-header-bar">
+      <div class="track-header-inner">
+        <div class="track-title-group">
+          <span class="icon">${t.icon}</span>
+          <div>
+            <h2>${esc(t.title)}</h2>
+            <div class="sub">${esc(t.subtitle)}</div>
+          </div>
+        </div>
+        <button class="btn-back" onclick="goBack()">← Volver</button>
+      </div>
+    </div>
+    <div class="container">
+      <div class="progress">
+        <div class="progress-top">
+          <span>Paso ${state.step+1} de ${t.steps.length}</span>
+          <span style="color:${c};font-weight:700">${pct}% completado</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${c}"></div></div>
+      </div>
+      <div class="pills">${pills}</div>
+      <div class="step ${isDone?'completed':''}">
+        <div class="step-header">
+          <div style="display:flex;align-items:center;gap:14px;flex:1">
+            <div class="step-num" style="background:${isDone?'#E8F5E9':c+'15'};color:${isDone?'var(--ok)':c}">${isDone?'✓':s.stepNumber}</div>
+            <div class="step-title">${esc(s.title)}</div>
+          </div>
+          <label class="step-check">
+            <input type="checkbox" ${isDone?'checked':''} onchange="toggleDone('${s.id}')"> Completado
+          </label>
+        </div>
+        <div class="step-desc">${esc(s.description)}</div>
+        ${warningHtml}
+        ${promptHtml}
+        ${expectedHtml}
+        ${tipsHtml}
+      </div>
+      <div class="nav-btns">
+        <button class="btn-nav btn-prev" ${state.step===0?'disabled':''} onclick="setStep(${state.step-1})">← Anterior</button>
+        <button class="btn-nav btn-next" style="background:${c}" ${state.step===t.steps.length-1?'disabled':''} onclick="setStep(${state.step+1})">Siguiente →</button>
+      </div>
+      ${faqHtml}
+    </div>`;
+}
+
+function render() {
+  $('#app').innerHTML = state.view === 'landing' ? renderLanding() : renderTrack();
+}
+
+init();
+  </script>
+</body>
+</html>
