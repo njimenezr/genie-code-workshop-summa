@@ -6,6 +6,8 @@ compartidos: Finanzas, Gestión Humana, Abastecimiento (Source-to-Pay) y TI.
 
 **Guía interactiva:** https://njimenezr.github.io/genie-code-workshop-summa/
 
+**¿Tu red bloquea la guía?** Descarga la versión offline (un solo HTML): [`guia_offline/guia_workshop_summa.html`](guia_offline/guia_workshop_summa.html). Instrucciones en [`guia_offline/README.md`](guia_offline/README.md).
+
 ## Agenda (~2,5 h)
 
 | Bloque | Duración | Qué pasa |
@@ -56,8 +58,9 @@ Los datos traen **problemas de calidad a propósito**. Encontrarlos con Genie Co
 context_pack/                Instrucciones de Genie Code: glosario y convenciones
 legacy/                      Notebook legacy de conciliación (track de Ingeniería)
 index.html, img/             Guía interactiva (GitHub Pages)
+guia_offline/                La misma guía en un solo HTML para abrir sin internet
 data/tracks.json             Contenido de los tracks
-tools/                       Scripts que generan tracks.json e index.html
+tools/                       Scripts que generan tracks.json, index.html y la guía offline
 ```
 
 Para editar el contenido: modifica `tools/build_tracks.py` y corre
