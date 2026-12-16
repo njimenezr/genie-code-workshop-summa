@@ -23,6 +23,7 @@
 # En Free Edition deja los valores por defecto (workspace.summa): las guías del workshop los usan.
 dbutils.widgets.text("catalogo", "workspace")
 dbutils.widgets.text("schema", "summa")
+dbutils.widgets.dropdown("copiar_instrucciones", "si", ["si", "no"])
 CATALOG = dbutils.widgets.get("catalogo")
 SCHEMA = dbutils.widgets.get("schema")
 VOLUME = "raw"
@@ -599,6 +600,8 @@ print(f"✅ Reporte Excel de Gestión Humana en {base}/reportes_excel/reporte_ge
 # COMMAND ----------
 
 try:
+    if dbutils.widgets.get("copiar_instrucciones") != "si":
+        raise RuntimeError("omitido por el widget copiar_instrucciones")
     from databricks.sdk import WorkspaceClient
     from databricks.sdk.service.workspace import ImportFormat
 
