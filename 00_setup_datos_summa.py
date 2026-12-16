@@ -20,8 +20,11 @@
 
 # COMMAND ----------
 
-CATALOG = "workspace"
-SCHEMA = "summa"
+# En Free Edition deja los valores por defecto (workspace.summa): las guías del workshop los usan.
+dbutils.widgets.text("catalogo", "workspace")
+dbutils.widgets.text("schema", "summa")
+CATALOG = dbutils.widgets.get("catalogo")
+SCHEMA = dbutils.widgets.get("schema")
 VOLUME = "raw"
 SEED = 2026
 
